@@ -460,8 +460,10 @@ class StudioHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=5210)
+    parser.add_argument("--port", type=int, default=os.environ.get("ALIANG_ENGINE_PORT", "5211"))
     args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("--port / ALIANG_ENGINE_PORT must be between 1 and 65535")
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), StudioHandler)
     print(json.dumps({"ok": True, "port": srv.server_address[1]}), flush=True)
     srv.serve_forever()

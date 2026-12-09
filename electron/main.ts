@@ -16,7 +16,10 @@ const APP_ROOT = path.resolve(__dirname, "..");
 const UNPACKED_ROOT = APP_ROOT.includes("app.asar")
   ? APP_ROOT.replace(/app\.asar(?=[\\/]|$)/, "app.asar.unpacked")
   : APP_ROOT;
-const ENGINE_PORT = 5210;
+const ENGINE_PORT = Number(process.env.ALIANG_ENGINE_PORT || "5211");
+if (!Number.isInteger(ENGINE_PORT) || ENGINE_PORT < 1 || ENGINE_PORT > 65535) {
+  throw new Error("ALIANG_ENGINE_PORT must be an integer between 1 and 65535");
+}
 const IS_DEV = !app.isPackaged && process.env.NODE_ENV !== "production";
 
 let mainWindow: BrowserWindow | null = null;

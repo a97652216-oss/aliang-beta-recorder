@@ -58,7 +58,7 @@ const MainStudio: React.FC = () => {
 
   useEffect(() => {
     void (async () => {
-      const port = window.aliangAPI ? await window.aliangAPI.getEnginePort() : 5210;
+      const port = window.aliangAPI ? await window.aliangAPI.getEnginePort() : 5211;
       setEnginePort(port);
       try {
         const res = await fetch(`http://127.0.0.1:${port}/api/projects`).then((r) => r.json());

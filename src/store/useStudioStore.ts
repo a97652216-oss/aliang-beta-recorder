@@ -171,7 +171,7 @@ export function getProjectDurationMs(p: StudioProject | null): number {
 }
 
 export const useStudioStore = create<StudioState>((set, get) => ({
-  enginePort: 5210,
+  enginePort: 5211,
   project: null,
   projects: [],
   past: [],
