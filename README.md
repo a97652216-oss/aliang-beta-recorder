@@ -1,6 +1,8 @@
-# 阿良Beta-1
+# 阿良Beta 录屏 · AliangBeta Recorder
 
 能录屏，能导出。MIT 许可证，素材和工程保存在本机。
+
+A lightweight open-source macOS screen recorder: record your screen, export MP4. Fully local — nothing is uploaded anywhere.
 
 ## 安装与运行
 
