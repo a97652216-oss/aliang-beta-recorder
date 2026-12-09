@@ -1,0 +1,54 @@
+appId: org.aliang.beta1
+productName: 阿良Beta-1
+copyright: Copyright © 2026 阿良Beta-1 Contributors (MIT License)
+artifactName: ALiangBeta1-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - engine/**/*.py
+  - native/**/*
+  - assets/**/*
+  - package.json
+  - "!**/__pycache__/**"
+  - "!**/*.pyc"
+  - "!**/.DS_Store"
+asarUnpack:
+  - engine/**
+  - native/**
+mac:
+  icon: assets/icon.icns
+  category: public.app-category.video
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  artifactName: ALiangBeta1-${version}-mac-${arch}.${ext}
+  target:
+    - dmg
+    - zip
+  extendInfo:
+    NSCameraUsageDescription: 阿良Beta-1 需要摄像头权限以录制口播或画中画画面。
+    NSMicrophoneUsageDescription: 阿良Beta-1 需要麦克风权限以录制讲解人声。
+    NSScreenCaptureUsageDescription: 阿良Beta-1 需要屏幕录制权限以采集演示窗口与屏幕画面。
+dmg:
+  title: 阿良Beta-1 ${version}
+  artifactName: ALiangBeta1-${version}-mac-${arch}.${ext}
+win:
+  icon: assets/icon.ico
+  artifactName: ALiangBeta1-${version}-win-${arch}.${ext}
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 阿良Beta-1
+  artifactName: ALiangBeta1-${version}-win-${arch}-Setup.${ext}
+portable:
+  artifactName: ALiangBeta1-${version}-win-${arch}-Portable.${ext}

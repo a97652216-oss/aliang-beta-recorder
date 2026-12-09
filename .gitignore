@@ -1,0 +1,38 @@
+node_modules/
+dist/
+dist-electron/
+release/
+*.app/
+native/macos/bin/
+native/windows/bin/
+
+# Build and interpreter caches
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+.cache/
+.vite/
+.pytest_cache/
+.mypy_cache/
+.swiftpm/
+.build/
+
+# Machine-local settings, credentials and application/browser profiles
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+user-data/
+userData/
+profiles/
+profile/
+.aliang-beta-1/
+
+# User projects, capture output and historical local recording fixtures
+*.aliangproj/
+aliang_rec_*/
+recordings/
+captures/
+docs/recording-*/native-smoke/
+docs/recording-*/source-before*.zip

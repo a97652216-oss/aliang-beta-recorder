@@ -1,0 +1,42 @@
+name: Build ALiangBeta-1 (macOS & Windows)
+
+on:
+  # Disabled pending a separately approved packaging decision.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    if: ${{ false }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: bash native/macos/build.sh
+      - run: npm run pack:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ALiangBeta1-macOS
+          path: release/*.dmg
+
+  build-windows:
+    if: ${{ false }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - shell: pwsh
+        run: ./native/windows/build.ps1
+      - run: npm run pack:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ALiangBeta1-Windows
+          path: release/*.exe

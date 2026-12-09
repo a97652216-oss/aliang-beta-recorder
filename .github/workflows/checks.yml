@@ -1,0 +1,34 @@
+name: Source checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-checks:
+    runs-on: macos-15
+    env:
+      BROWSER: none
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Scan distributable files
+        run: python3 scripts/check-open-source-hygiene.py
+      - name: Build UI and Electron
+        run: npm run build
+      - name: Run isolated unit tests
+        run: node --test scripts/test-whiteboard-bridge.cjs scripts/test-capture-manager.cjs scripts/test-teleprompter-outline.cjs

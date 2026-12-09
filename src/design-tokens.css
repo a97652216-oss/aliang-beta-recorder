@@ -1,0 +1,1247 @@
+/* ============================================================================
+   阿良统一设计语言规范 · 通用样式底座（Aliang Unified Design Tokens v3.1）
+   ----------------------------------------------------------------------------
+   真相源文档：./DESIGN_SYSTEM.md
+   可视化演示：./DESIGN_SYSTEM.html
+   融合标杆：Atrium（工程物理参数 / G3 同心圆角 / 排版阶梯 / 物理动效 / 帧预算）
+           × 浮引 FloGravity（明暗跟随 / 经典与通透玻璃 / 氛围流光 / 键盘直达）
+
+   快速接入（支持 Web / Electron / Swift WKWebView / Python-WebView）：
+     <html data-theme="system" data-material="classic" data-brand="default" data-aurora="off">
+     <link rel="stylesheet" href="design-tokens.css">
+
+   体量分层约定：
+     - L1 轻量工具（手写白板、录制浮窗）：仅引入令牌与基础原子类，严禁硬塞双栏侧边栏。
+     - L2 展示网站（个人网站、产品落地页）：复用令牌、排版、卡片与动效，保留页面叙事节奏。
+     - L3 重型工作台（MEDA、Koda、蓝四叶草主台）：完整复用令牌 + 双栏骨架 + 外观材质切换。
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1. 静态基础刻度（与明暗无关：字号、间距、圆角、动效、层级、热区）
+   ---------------------------------------------------------------------------- */
+:root {
+  /* 1.1 字体栈（优先 MiSans 私有字体，回退 macOS / Windows 系统字体；禁止伪粗体） */
+  --al-font-sans: "MiSans", -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "SF Pro Display", "PingFang SC", "Segoe UI Variable Text", "Hiragino Sans GB",
+    "Microsoft YaHei", system-ui, sans-serif;
+  --al-font-mono: "SF Mono", ui-monospace, SFMono-Regular, "Cascadia Mono",
+    Menlo, Consolas, monospace;
+
+  /* 字重刻度（对应 MiSans Medium 380 / Demibold 450 / Semibold 520 或系统 400/500/600） */
+  --al-fw-regular: 400;
+  --al-fw-medium: 500;
+  --al-fw-semibold: 600;
+
+  /* 1.2 字号与行高阶梯（单界面最多使用 3 档；主次先透明度 → 再字号 → 最后字重） */
+  --al-fs-large-title: 30px;  --al-lh-large-title: 38px;
+  --al-fs-title: 20px;        --al-lh-title: 26px;
+  --al-fs-subtitle: 15px;     --al-lh-subtitle: 22px;
+  --al-fs-row: 15px;          --al-lh-row: 21px;
+  --al-fs-body: 14px;         --al-lh-body: 20px;
+  --al-fs-panel: 13.5px;      --al-lh-panel: 19px;
+  --al-fs-note: 13px;         --al-lh-note: 19px;
+  --al-fs-section: 13px;      --al-lh-section: 18px;
+  --al-fs-footnote: 12px;     --al-lh-footnote: 16px;
+  --al-fs-caption: 11.5px;    --al-lh-caption: 15px;
+
+  /* 1.3 唯一 7 档间距刻度（禁止写 5px / 7px / 9px / 13px / 18px / 22px 等杂值） */
+  --al-space-2xs: 4px;
+  --al-space-xs: 8px;
+  --al-space-s: 10px;
+  --al-space-m: 12px;
+  --al-space-l: 14px;
+  --al-space-xl: 16px;
+  --al-space-2xl: 24px;
+
+  /* 1.4 同心圆角阶梯（r_内 = max(r_外 - 边距, 6px)） */
+  --al-r-bar: 30px;           /* 悬浮栏 / 胶囊主浮窗 */
+  --al-r-panel: 24px;         /* 分组设置卡片 / 弹出主面板 */
+  --al-r-widget: 22px;        /* 桌面小组件 / 预览大卡 */
+  --al-r-card: 16px;          /* 标准内容卡片 */
+  --al-r-module: 14px;        /* 卡片内模块（24 - 10） */
+  --al-r-control: 10px;       /* 按钮 / 输入框 / 内嵌子项（24 - 14） */
+  --al-r-chip: 8px;           /* 悬停底板 / 紧凑标签 */
+  --al-r-min: 6px;            /* 同心最小保底圆角 */
+  --al-r-pill: 9999px;        /* 胶囊（高度 / 2） */
+
+  /* 1.5 点击热区硬底线（高于 WCAG 2.2 的 24×24） */
+  --al-hit-primary: 40px;
+  --al-hit-secondary-w: 32px;
+  --al-hit-secondary-h: 30px;
+
+  /* 1.6 布局骨架常量（仅 L3 重型工作台启用） */
+  --al-topbar-h: 56px;
+  --al-sidebar-w: 232px;
+  --al-inspector-w: 320px;
+  --al-content-max-w: 1120px;
+
+  /* 1.7 物理动效时长与曲线（对标 Atrium motion.h：出场快于入场且无回弹） */
+  --al-dur-press: 90ms;
+  --al-dur-hover-in: 115ms;
+  --al-dur-exit-fade: 120ms;
+  --al-dur-exit-scale: 130ms;
+  --al-dur-fade-in: 160ms;
+  --al-dur-hover-out: 210ms;
+  --al-dur-list-item: 240ms;
+  --al-dur-stagger: 14ms;
+  --al-dur-page: 320ms;
+  --al-dur-pop: 360ms;
+  --al-dur-color: 450ms;      /* 仅用于氛围/字色过渡，不阻塞交互 */
+  --al-dur-press-spring: 120ms; /* 极短按压回弹（校准自 Stringers SPRING_PRESS） */
+  --al-dur-settle: 420ms;     /* 卡片倾斜/翻转归位（轻微超调 1.020） */
+  --al-dur-depth: 480ms;      /* 数值滚动/等宽切换临界阻尼（零超调） */
+  --al-dur-hold: 1800ms;      /* 长按确认/进度蓄力，不阻断交互 */
+
+  /* 三次缓出 EaseOut: 1 - (1 - t)^3 */
+  --al-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* 快速出场（无回弹） */
+  --al-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* 轻微回弹缓出 EaseOutBack */
+  --al-ease-back: cubic-bezier(0.34, 1.32, 0.64, 1);
+  /* kPop 弹簧精确采样（T=0.36s, bounce=0.38, ζ=0.62, 0.92→1 峰值 1.0067） */
+  --al-ease-pop: cubic-bezier(0.22, 1.18, 0.36, 1);
+  /* kSmooth 状态过渡（T=0.48s, bounce=0.23, ζ=0.77） */
+  --al-ease-smooth: cubic-bezier(0.25, 1.04, 0.45, 1);
+
+  /* 1.8 图层 Z-Index 栈（供 Esc 优先级栈对齐） */
+  --al-z-base: 1;
+  --al-z-sticky: 20;
+  --al-z-sidebar: 30;
+  --al-z-topbar: 40;
+  --al-z-floating: 60;
+  --al-z-dropdown: 80;
+  --al-z-modal: 100;
+  --al-z-palette: 120;
+  --al-z-toast: 140;
+}
+
+/* 现代浏览器支持 CSS linear() 时，升级 kPop 与 kSmooth 为真实阻尼谐振采样 */
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --al-ease-pop: linear(
+      0, 0.145, 0.454, 0.774, 0.996, 1.084, 1.073, 1.031, 0.999, 0.989,
+      0.993, 0.999, 1.001, 1
+    );
+    --al-ease-smooth: linear(
+      0, 0.118, 0.368, 0.641, 0.851, 0.976, 1.028, 1.031, 1.016, 1.004,
+      0.999, 0.999, 1
+    );
+    /* 极短按压回弹（ζ=0.85 形状，时长压至 120ms） */
+    --al-ease-press: linear(
+      0, 0.2183, 0.5471, 0.7864, 0.9195, 0.98, 1.0016, 1.0063,
+      1.0052, 1.0031, 1.0015, 1.0006, 1
+    );
+    /* 卡片轻回弹归位（ζ=0.78，峰值 1.020） */
+    --al-ease-settle: linear(
+      0, 0.225, 0.5726, 0.8248, 0.9578, 1.0094, 1.0199, 1.0185,
+      1.0118, 1.0056, 1.0019, 1.0002, 0.9998, 1
+    );
+    /* 数值滚动临界阻尼（ζ=1.0 零超调防抖动） */
+    --al-ease-depth: linear(
+      0, 0.0667, 0.2048, 0.3577, 0.4991, 0.6189, 0.7154, 0.7905,
+      0.8475, 0.89, 0.9213, 0.9441, 0.9605, 0.9722, 0.9805,
+      0.9864, 0.9905, 0.9934, 0.9955, 0.9969, 0.9978, 0.9985, 0.999, 1
+    );
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   2. 浅色模式语义令牌（Light Mode · 默认保底）
+   ---------------------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* 表面层（Classic 经典实色） */
+  --al-bg-page: #F5F5F7;
+  --al-bg-sidebar: #ECECEF;
+  --al-bg-topbar: rgba(245, 245, 247, 0.84);
+  --al-bg-card: #FFFFFF;
+  --al-bg-card-hover: #FAFAFC;
+  --al-bg-fill: #E5E5EA;
+  --al-bg-fill-hover: #DCDCE2;
+  --al-bg-fill-active: #D1D1D8;
+  --al-bg-sunk: #EFEFF2;
+  --al-bg-overlay: rgba(17, 19, 23, 0.38);
+
+  /* 边框与分隔线（Atrium §5.2 深色墨水 12% / 8%） */
+  --al-border-hairline: rgba(17, 19, 23, 0.09);
+  --al-border-strong: rgba(17, 19, 23, 0.16);
+  --al-border-card: rgba(17, 19, 23, 0.08);
+  --al-divider: rgba(17, 19, 23, 0.10);
+
+  /* 墨水字色（严格满足 WCAG AA ≥ 4.5:1） */
+  --al-text-primary: #111317;                /* 对比度 > 16:1 */
+  --al-text-secondary: rgba(17, 19, 23, 0.68); /* ~7.1:1 */
+  --al-text-muted: rgba(17, 19, 23, 0.52);     /* ~4.6:1，高于 AA */
+  --al-text-on-accent: #FFFFFF;
+
+  /* 单一默认主强调色（Apple 浅色系统蓝） */
+  --al-accent: #007AFF;
+  --al-accent-hover: #0066D6;
+  --al-accent-soft: rgba(0, 122, 255, 0.11);
+  --al-accent-border: rgba(0, 122, 255, 0.28);
+  --al-focus-ring: 0 0 0 3px rgba(0, 122, 255, 0.28);
+
+  /* 状态语义色（浅色模式调深保底对比度） */
+  --al-status-ok: #1E9E46;
+  --al-status-ok-soft: rgba(30, 158, 70, 0.11);
+  --al-status-warn: #B86E00;
+  --al-status-warn-soft: rgba(184, 110, 0, 0.11);
+  --al-status-err: #E0352B;
+  --al-status-err-soft: rgba(224, 53, 43, 0.10);
+
+  /* 通透玻璃层（浅色模式高可读保底：不透明度 ≥ 0.72 + 内高光 + 白光晕 Halo） */
+  --al-glass-bg: rgba(255, 255, 255, 0.76);
+  --al-glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --al-glass-liquid-bg: rgba(255, 255, 255, 0.56);
+  --al-glass-frosted-bg: rgba(245, 245, 250, 0.80);
+  --al-glass-border: rgba(255, 255, 255, 0.68);
+  --al-glass-outer-stroke: rgba(17, 19, 23, 0.10);
+  --al-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(17, 19, 23, 0.05);
+  --al-glass-blur: 22px;
+  --al-glass-saturate: 1.35;
+  /* 玻璃上的文字反色 Halo（亮背景用白色 35% 光晕，实色卡片上为 none） */
+  --al-text-halo: 0 0 10px rgba(255, 255, 255, 0.55), 0 1px 2px rgba(255, 255, 255, 0.35);
+
+  /* 阴影层级 */
+  --al-shadow-sm: 0 1px 2px rgba(17, 19, 23, 0.05);
+  --al-shadow-md: 0 8px 24px rgba(17, 19, 23, 0.08);
+  --al-shadow-lg: 0 20px 52px rgba(17, 19, 23, 0.14);
+
+  /* 氛围极光（浅色模式下极其克制，透明柔雾不抢文字） */
+  --al-aurora-a: rgba(10, 132, 255, 0.12);
+  --al-aurora-b: rgba(175, 118, 255, 0.10);
+  --al-aurora-c: rgba(244, 199, 106, 0.10);
+}
+
+/* ----------------------------------------------------------------------------
+   3. 深色模式语义令牌（Dark Mode · 手动或跟随系统）
+   ---------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --al-bg-page: #1C1C1E;
+  --al-bg-sidebar: #161618;
+  --al-bg-topbar: rgba(28, 28, 30, 0.80);
+  --al-bg-card: #2C2C2E;
+  --al-bg-card-hover: #333336;
+  --al-bg-fill: #3A3A3C;
+  --al-bg-fill-hover: #46464A;
+  --al-bg-fill-active: #525257;
+  --al-bg-sunk: #222224;
+  --al-bg-overlay: rgba(0, 0, 0, 0.62);
+
+  /* Atrium §5.2 浅色墨水透明阶梯 */
+  --al-border-hairline: rgba(255, 255, 255, 0.10);
+  --al-border-strong: rgba(255, 255, 255, 0.18);
+  --al-border-card: rgba(255, 255, 255, 0.08);
+  --al-divider: rgba(255, 255, 255, 0.12);
+
+  --al-text-primary: rgba(245, 245, 247, 0.96);
+  --al-text-secondary: rgba(245, 245, 247, 0.72);
+  --al-text-muted: rgba(245, 245, 247, 0.54);
+  --al-text-on-accent: #FFFFFF;
+
+  --al-accent: #0A84FF;
+  --al-accent-hover: #3B9EFF;
+  --al-accent-soft: rgba(10, 132, 255, 0.18);
+  --al-accent-border: rgba(10, 132, 255, 0.42);
+  --al-focus-ring: 0 0 0 3px rgba(10, 132, 255, 0.36);
+
+  --al-status-ok: #30D158;
+  --al-status-ok-soft: rgba(48, 209, 88, 0.16);
+  --al-status-warn: #FF9F0A;
+  --al-status-warn-soft: rgba(255, 159, 10, 0.16);
+  --al-status-err: #FF453A;
+  --al-status-err-soft: rgba(255, 69, 58, 0.16);
+
+  --al-glass-bg: rgba(44, 44, 46, 0.64);
+  --al-glass-bg-strong: rgba(34, 34, 38, 0.80);
+  --al-glass-liquid-bg: rgba(38, 40, 48, 0.42);
+  --al-glass-frosted-bg: rgba(40, 40, 46, 0.74);
+  --al-glass-border: rgba(255, 255, 255, 0.18);
+  --al-glass-outer-stroke: rgba(0, 0, 0, 0.38);
+  --al-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --al-glass-blur: 24px;
+  --al-glass-saturate: 1.4;
+  /* 暗背景上黑色 32% 反色光晕（Atrium §5.2） */
+  --al-text-halo: 0 1px 6px rgba(0, 0, 0, 0.42), 0 0 2px rgba(0, 0, 0, 0.32);
+
+  --al-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --al-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --al-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.56);
+
+  /* 浮引深空极光色 */
+  --al-aurora-a: rgba(106, 167, 255, 0.20);
+  --al-aurora-b: rgba(245, 168, 255, 0.14);
+  --al-aurora-c: rgba(244, 199, 106, 0.11);
+}
+
+/* 自动跟随系统深色（当 data-theme="system" 或未显式指定 data-theme 时生效） */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --al-bg-page: #1C1C1E;
+    --al-bg-sidebar: #161618;
+    --al-bg-topbar: rgba(28, 28, 30, 0.80);
+    --al-bg-card: #2C2C2E;
+    --al-bg-card-hover: #333336;
+    --al-bg-fill: #3A3A3C;
+    --al-bg-fill-hover: #46464A;
+    --al-bg-fill-active: #525257;
+    --al-bg-sunk: #222224;
+    --al-bg-overlay: rgba(0, 0, 0, 0.62);
+    --al-border-hairline: rgba(255, 255, 255, 0.10);
+    --al-border-strong: rgba(255, 255, 255, 0.18);
+    --al-border-card: rgba(255, 255, 255, 0.08);
+    --al-divider: rgba(255, 255, 255, 0.12);
+    --al-text-primary: rgba(245, 245, 247, 0.96);
+    --al-text-secondary: rgba(245, 245, 247, 0.72);
+    --al-text-muted: rgba(245, 245, 247, 0.54);
+    --al-text-on-accent: #FFFFFF;
+    --al-accent: #0A84FF;
+    --al-accent-hover: #3B9EFF;
+    --al-accent-soft: rgba(10, 132, 255, 0.18);
+    --al-accent-border: rgba(10, 132, 255, 0.42);
+    --al-focus-ring: 0 0 0 3px rgba(10, 132, 255, 0.36);
+    --al-status-ok: #30D158;
+    --al-status-ok-soft: rgba(48, 209, 88, 0.16);
+    --al-status-warn: #FF9F0A;
+    --al-status-warn-soft: rgba(255, 159, 10, 0.16);
+    --al-status-err: #FF453A;
+    --al-status-err-soft: rgba(255, 69, 58, 0.16);
+    --al-glass-bg: rgba(44, 44, 46, 0.64);
+    --al-glass-bg-strong: rgba(34, 34, 38, 0.80);
+    --al-glass-liquid-bg: rgba(38, 40, 48, 0.42);
+    --al-glass-frosted-bg: rgba(40, 40, 46, 0.74);
+    --al-glass-border: rgba(255, 255, 255, 0.18);
+    --al-glass-outer-stroke: rgba(0, 0, 0, 0.38);
+    --al-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+    --al-glass-blur: 24px;
+    --al-glass-saturate: 1.4;
+    --al-text-halo: 0 1px 6px rgba(0, 0, 0, 0.42), 0 0 2px rgba(0, 0, 0, 0.32);
+    --al-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+    --al-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+    --al-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.56);
+    --al-aurora-a: rgba(106, 167, 255, 0.20);
+    --al-aurora-b: rgba(245, 168, 255, 0.14);
+    --al-aurora-c: rgba(244, 199, 106, 0.11);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   4. 产品线单一品牌强调色映射（全界面只允许 1 个高饱和强调色）
+   ---------------------------------------------------------------------------- */
+/* Koda · 绿四叶草（翡翠绿，按明暗切换以保 WCAG AA 对比度） */
+[data-brand="koda"] {
+  --al-accent: #059669;
+  --al-accent-hover: #047857;
+  --al-accent-soft: rgba(5, 150, 105, 0.12);
+  --al-accent-border: rgba(5, 150, 105, 0.30);
+  --al-focus-ring: 0 0 0 3px rgba(5, 150, 105, 0.28);
+  --al-text-on-accent: #FFFFFF;
+}
+[data-brand="koda"][data-theme="dark"] {
+  --al-accent: #10B981;
+  --al-accent-hover: #34D399;
+  --al-accent-soft: rgba(16, 185, 129, 0.18);
+  --al-accent-border: rgba(16, 185, 129, 0.42);
+  --al-focus-ring: 0 0 0 3px rgba(16, 185, 129, 0.34);
+  --al-text-on-accent: #03261C;
+}
+
+/* MEDA · 黑四叶草（曜石冷静蓝，与 Koda 绿明确区隔） */
+[data-brand="meda"] {
+  --al-accent: #2563EB;
+  --al-accent-hover: #1D4ED8;
+  --al-accent-soft: rgba(37, 99, 235, 0.11);
+  --al-accent-border: rgba(37, 99, 235, 0.28);
+  --al-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.28);
+  --al-text-on-accent: #FFFFFF;
+}
+[data-brand="meda"][data-theme="dark"] {
+  --al-accent: #3B82F6;
+  --al-accent-hover: #60A5FA;
+  --al-accent-soft: rgba(59, 130, 246, 0.20);
+  --al-accent-border: rgba(59, 130, 246, 0.44);
+  --al-focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.36);
+  --al-text-on-accent: #FFFFFF;
+}
+
+/* 蓝四叶草录制台 / 手写白板 / 个人网站：统一沿用默认科技蓝 #007AFF / #0A84FF */
+[data-brand="blue-clover"],
+[data-brand="whiteboard"],
+[data-brand="site"] {
+  --al-accent: #007AFF;
+  --al-accent-hover: #0066D6;
+  --al-accent-soft: rgba(0, 122, 255, 0.11);
+  --al-accent-border: rgba(0, 122, 255, 0.28);
+}
+[data-brand="blue-clover"][data-theme="dark"],
+[data-brand="whiteboard"][data-theme="dark"],
+[data-brand="site"][data-theme="dark"] {
+  --al-accent: #0A84FF;
+  --al-accent-hover: #3B9EFF;
+  --al-accent-soft: rgba(10, 132, 255, 0.18);
+  --al-accent-border: rgba(10, 132, 255, 0.42);
+}
+
+/* ----------------------------------------------------------------------------
+   5. 双材质全局开关（Classic 经典面板 vs Glass 通透玻璃 + Aurora 极光）
+   ---------------------------------------------------------------------------- */
+:root {
+  --al-surface-card: var(--al-bg-card);
+  --al-surface-sidebar: var(--al-bg-sidebar);
+  --al-surface-border: var(--al-border-card);
+  --al-surface-shadow: var(--al-shadow-sm);
+  --al-surface-blur: none;
+  --al-surface-inset: none;
+}
+
+[data-material="glass"] {
+  --al-surface-card: var(--al-glass-bg);
+  --al-surface-sidebar: var(--al-glass-bg-strong);
+  --al-surface-border: var(--al-glass-border);
+  --al-surface-shadow: var(--al-shadow-md);
+  --al-surface-blur: blur(var(--al-glass-blur)) saturate(var(--al-glass-saturate));
+  --al-surface-inset: var(--al-glass-highlight);
+}
+
+/* ----------------------------------------------------------------------------
+   6. 全局基础排版与无障碍保底
+   ---------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--al-font-sans);
+  font-size: var(--al-fs-body);
+  line-height: 1.45;
+  color: var(--al-text-primary);
+  background-color: var(--al-bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-synthesis-weight: none; /* 严禁浏览器合成伪粗体（Atrium §1.1） */
+}
+
+body {
+  margin: 0;
+  color: var(--al-text-primary);
+  background-color: var(--al-bg-page);
+  transition:
+    background-color var(--al-dur-color) var(--al-ease-out),
+    color var(--al-dur-color) var(--al-ease-out);
+}
+
+/* 可选极光氛围层（仅当 data-aurora="on" 且用户未开启减少动效时显示） */
+[data-aurora="on"] body {
+  background-image:
+    radial-gradient(620px 420px at 14% 12%, var(--al-aurora-a), transparent 64%),
+    radial-gradient(560px 400px at 84% 18%, var(--al-aurora-b), transparent 64%),
+    radial-gradient(520px 380px at 62% 86%, var(--al-aurora-c), transparent 66%);
+  background-attachment: fixed;
+}
+
+/* 焦点可见性（键盘直达必备） */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--al-focus-ring);
+}
+
+/* 等宽数字原子类（时钟、进度、金额、粉丝数、表格数值必加） */
+.al-num,
+[data-tabular] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* 排版阶梯原子类 */
+.al-large-title {
+  margin: 0;
+  font-size: var(--al-fs-large-title);
+  line-height: var(--al-lh-large-title);
+  font-weight: var(--al-fw-semibold);
+  letter-spacing: -0.01em;
+}
+.al-title {
+  margin: 0;
+  font-size: var(--al-fs-title);
+  line-height: var(--al-lh-title);
+  font-weight: var(--al-fw-semibold);
+}
+.al-subtitle {
+  margin: 0;
+  font-size: var(--al-fs-subtitle);
+  line-height: var(--al-lh-subtitle);
+  font-weight: var(--al-fw-medium);
+  color: var(--al-text-secondary);
+}
+.al-row-title {
+  font-size: var(--al-fs-row);
+  line-height: var(--al-lh-row);
+  font-weight: var(--al-fw-medium);
+}
+.al-section-title {
+  font-size: var(--al-fs-section);
+  line-height: var(--al-lh-section);
+  font-weight: var(--al-fw-semibold);
+  color: var(--al-text-secondary);
+}
+.al-note {
+  font-size: var(--al-fs-note);
+  line-height: var(--al-lh-note);
+  font-weight: var(--al-fw-regular);
+  color: var(--al-text-secondary);
+}
+.al-footnote {
+  font-size: var(--al-fs-footnote);
+  line-height: var(--al-lh-footnote);
+  font-weight: var(--al-fw-medium);
+  color: var(--al-text-muted);
+}
+.al-caption {
+  font-size: var(--al-fs-caption);
+  line-height: var(--al-lh-caption);
+  font-weight: var(--al-fw-medium);
+  color: var(--al-text-muted);
+}
+
+/* 玻璃上的文字保底：开启反色光晕，≤12.5px 小字自动加重一档（Atrium §1.3） */
+.al-on-glass {
+  text-shadow: var(--al-text-halo);
+}
+.al-on-glass .al-footnote,
+.al-on-glass .al-caption,
+.al-on-glass small {
+  font-weight: var(--al-fw-semibold);
+}
+
+/* ----------------------------------------------------------------------------
+   7. 核心组件原子类（同心圆角 + 7 档间距 + 统一交互反馈）
+   ---------------------------------------------------------------------------- */
+
+/* 分组设置卡片（外 R = 24px，内边距 l = 14px，内嵌子项 r = max(24 - 14, 6) = 10px） */
+.al-card {
+  --al-r-outer: var(--al-r-panel);
+  --al-pad: var(--al-space-l);
+  border-radius: var(--al-r-outer);
+  padding: var(--al-pad);
+  background: var(--al-surface-card);
+  border: 1px solid var(--al-surface-border);
+  box-shadow: var(--al-surface-inset), var(--al-surface-shadow);
+  backdrop-filter: var(--al-surface-blur);
+  -webkit-backdrop-filter: var(--al-surface-blur);
+}
+
+/* 玻璃变体显式类（用于弹窗、悬浮工具栏、预览胶囊） */
+.al-glass-liquid {
+  background: var(--al-glass-liquid-bg);
+  border: 1px solid var(--al-glass-border);
+  box-shadow: var(--al-glass-highlight), 0 0 0 1px var(--al-glass-outer-stroke), var(--al-shadow-md);
+  backdrop-filter: blur(12px) saturate(1.45);
+  -webkit-backdrop-filter: blur(12px) saturate(1.45);
+}
+.al-glass-frosted {
+  background: var(--al-glass-frosted-bg);
+  border: 1px solid var(--al-glass-border);
+  box-shadow: var(--al-glass-highlight), 0 0 0 1px var(--al-glass-outer-stroke), var(--al-shadow-md);
+  backdrop-filter: blur(28px) saturate(1.2);
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+}
+
+/* 渐进增强：浏览器支持 squircle 时自动启用连续曲率 */
+@supports (corner-shape: squircle) {
+  .al-card,
+  .al-glass-liquid,
+  .al-glass-frosted,
+  .al-btn,
+  .al-modal-panel {
+    corner-shape: squircle;
+  }
+}
+
+/* 分组设置行（最小高 56px，左缩进 16px 分隔线） */
+.al-group-list {
+  padding: 0;
+  overflow: hidden;
+}
+.al-group-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--al-space-m);
+  min-height: 56px;
+  padding: var(--al-space-m) var(--al-space-xl);
+  position: relative;
+}
+.al-group-row + .al-group-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--al-space-xl);
+  right: 0;
+  height: 1px;
+  background: var(--al-divider);
+}
+
+/* 按钮体系（主按钮 / 次级 / 幽灵；主热区高度 ≥ 40px，紧凑版 ≥ 32px） */
+.al-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--al-space-xs);
+  min-height: var(--al-hit-primary);
+  padding: 0 var(--al-space-xl);
+  border: 1px solid transparent;
+  border-radius: var(--al-r-control);
+  font-family: inherit;
+  font-size: var(--al-fs-body);
+  font-weight: var(--al-fw-medium);
+  color: var(--al-text-primary);
+  background: var(--al-bg-fill);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--al-dur-hover-in) var(--al-ease-out),
+    border-color var(--al-dur-hover-in) var(--al-ease-out),
+    transform var(--al-dur-press) var(--al-ease-out);
+}
+.al-btn:hover:not(:disabled) {
+  background: var(--al-bg-fill-hover);
+}
+.al-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.al-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.al-btn-primary {
+  background: var(--al-accent);
+  color: var(--al-text-on-accent);
+}
+.al-btn-primary:hover:not(:disabled) {
+  background: var(--al-accent-hover);
+}
+.al-btn-ghost {
+  background: transparent;
+  border-color: var(--al-border-hairline);
+}
+.al-btn-ghost:hover:not(:disabled) {
+  background: var(--al-bg-fill);
+}
+.al-btn-pill {
+  border-radius: var(--al-r-pill);
+}
+.al-btn-sm {
+  min-height: 32px;
+  padding: 0 var(--al-space-m);
+  font-size: var(--al-fs-note);
+  border-radius: var(--al-r-chip);
+}
+
+/* 键盘快捷键帽（浮引风） */
+.al-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--al-space-2xs);
+  border-radius: var(--al-r-min);
+  border: 1px solid var(--al-border-strong);
+  background: var(--al-bg-sunk);
+  color: var(--al-text-secondary);
+  font-family: var(--al-font-mono);
+  font-size: 11px;
+  font-weight: var(--al-fw-semibold);
+  line-height: 1;
+}
+
+/* 开关 Switch（Atrium 44×26 胶囊，旋钮 22px，按下拉长 1.26x + 弹簧恢复） */
+.al-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 26px;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--al-r-pill);
+  background: var(--al-bg-fill);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--al-dur-fade-in) var(--al-ease-out);
+}
+/* 扩展垂直点击热区到 40px */
+.al-switch::before {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+.al-switch[aria-checked="true"] {
+  background: var(--al-accent);
+}
+.al-switch-knob {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--al-r-pill);
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+  transform: translateX(0);
+  transition:
+    transform var(--al-dur-pop) var(--al-ease-pop),
+    width 150ms var(--al-ease-out);
+}
+.al-switch[aria-checked="true"] .al-switch-knob {
+  transform: translateX(18px);
+}
+.al-switch:active .al-switch-knob {
+  width: 27px;
+}
+.al-switch[aria-checked="true"]:active .al-switch-knob {
+  transform: translateX(13px);
+}
+
+/* 分段控件（外轨圆角 14px，padding 4px → 选中胶囊圆角 10px，满足同心公式） */
+.al-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--al-space-2xs);
+  padding: var(--al-space-2xs);
+  border-radius: var(--al-r-module);
+  background: var(--al-bg-sunk);
+  border: 1px solid var(--al-border-hairline);
+}
+.al-segmented button {
+  min-height: 30px;
+  padding: 0 var(--al-space-m);
+  border: 1px solid transparent;
+  border-radius: var(--al-r-control);
+  background: transparent;
+  color: var(--al-text-secondary);
+  font-family: inherit;
+  font-size: var(--al-fs-note);
+  font-weight: var(--al-fw-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--al-dur-hover-in) var(--al-ease-out),
+    color var(--al-dur-hover-in) var(--al-ease-out),
+    border-color var(--al-dur-hover-in) var(--al-ease-out);
+}
+.al-segmented button[aria-pressed="true"],
+.al-segmented button.is-active {
+  background: var(--al-bg-card);
+  color: var(--al-text-primary);
+  border-color: var(--al-accent-border);
+  box-shadow: var(--al-shadow-sm);
+}
+
+/* 数据表格（极细横线、无竖线、数值等宽右对齐） */
+.al-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--al-fs-note);
+}
+.al-table th {
+  padding: var(--al-space-s) var(--al-space-m);
+  text-align: left;
+  font-weight: var(--al-fw-semibold);
+  color: var(--al-text-secondary);
+  border-bottom: 1px solid var(--al-divider);
+}
+.al-table td {
+  padding: var(--al-space-m);
+  border-bottom: 1px solid var(--al-border-hairline);
+  vertical-align: middle;
+}
+.al-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.al-table tbody tr:hover td {
+  background: var(--al-bg-card-hover);
+}
+.al-table .is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 空状态范式 */
+.al-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--al-space-xs);
+  padding: var(--al-space-2xl) var(--al-space-xl);
+  text-align: center;
+}
+
+/* 弹窗动效关键帧（入场 kPop 0.92→1，出场 125ms 无回弹） */
+@keyframes al-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes al-pop-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+/* 细线滚动条（Atrium §8：视觉极细，拖拽热区保持宽裕） */
+.al-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--al-border-strong) transparent;
+}
+.al-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.al-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.al-scroll::-webkit-scrollbar-thumb {
+  background: var(--al-border-strong);
+  border-radius: var(--al-r-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* ----------------------------------------------------------------------------
+   8. 降级与低配置 / 无障碍保底
+   ---------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-material="glass"] {
+    --al-surface-card: var(--al-bg-card);
+    --al-surface-sidebar: var(--al-bg-sidebar);
+    --al-surface-blur: none;
+  }
+  .al-glass-liquid,
+  .al-glass-frosted {
+    background: var(--al-bg-card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* v3.1 Obsidian Dark defaults; explicit light/system override only. */
+:root:not([data-theme="light"]):not([data-theme="system"]), [data-theme="dark"] {
+  color-scheme: dark;
+
+  --al-bg-page: #202127;
+  --al-bg-sidebar: #141519;
+  --al-bg-topbar: rgba(28, 28, 30, 0.80);
+  --al-bg-card: rgba(255,255,255,0.055);
+  --al-bg-card-hover: rgba(255,255,255,0.075);
+  --al-bg-fill: rgba(255,255,255,0.065);
+  --al-bg-fill-hover: rgba(255,255,255,0.10);
+  --al-bg-fill-active: rgba(255,255,255,0.12);
+  --al-bg-sunk: #141519;
+  --al-bg-overlay: rgba(0, 0, 0, 0.62);
+
+  /* Atrium §5.2 浅色墨水透明阶梯 */
+  --al-border-hairline: rgba(255, 255, 255, 0.10);
+  --al-border-strong: rgba(255, 255, 255, 0.18);
+  --al-border-card: rgba(255, 255, 255, 0.08);
+  --al-divider: rgba(255, 255, 255, 0.12);
+
+  --al-text-primary: rgba(245, 245, 247, 0.96);
+  --al-text-secondary: rgba(245, 245, 247, 0.72);
+  --al-text-muted: rgba(245, 245, 247, 0.54);
+  --al-text-on-accent: #FFFFFF;
+
+  --al-accent: #0A84FF;
+  --al-accent-hover: #3B9EFF;
+  --al-accent-soft: rgba(10, 132, 255, 0.07);
+  --al-accent-border: rgba(10, 132, 255, 0.42);
+  --al-focus-ring: 0 0 0 3px rgba(10, 132, 255, 0.36);
+
+  --al-status-ok: #30D158;
+  --al-status-ok-soft: rgba(48, 209, 88, 0.16);
+  --al-status-warn: #FF9F0A;
+  --al-status-warn-soft: rgba(255, 159, 10, 0.16);
+  --al-status-err: #FF453A;
+  --al-status-err-soft: rgba(255, 69, 58, 0.16);
+
+  --al-glass-bg: rgba(44, 44, 46, 0.64);
+  --al-glass-bg-strong: rgba(34, 34, 38, 0.80);
+  --al-glass-liquid-bg: rgba(38, 40, 48, 0.42);
+  --al-glass-frosted-bg: rgba(40, 40, 46, 0.74);
+  --al-glass-border: rgba(255,255,255,0.12);
+  --al-glass-outer-stroke: rgba(0, 0, 0, 0.38);
+  --al-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --al-glass-blur: 30px;
+  --al-glass-saturate: 1.5;
+  /* 暗背景上黑色 32% 反色光晕（Atrium §5.2） */
+  --al-text-halo: 0 1px 6px rgba(0, 0, 0, 0.42), 0 0 2px rgba(0, 0, 0, 0.32);
+
+  --al-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --al-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --al-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.56);
+
+  /* 浮引深空极光色 */
+  --al-aurora-a: rgba(106, 167, 255, 0.20);
+  --al-aurora-b: rgba(245, 168, 255, 0.14);
+  --al-aurora-c: rgba(244, 199, 106, 0.11);
+}
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] {
+  color-scheme: dark;
+
+  --al-bg-page: #202127;
+  --al-bg-sidebar: #141519;
+  --al-bg-topbar: rgba(28, 28, 30, 0.80);
+  --al-bg-card: rgba(255,255,255,0.055);
+  --al-bg-card-hover: rgba(255,255,255,0.075);
+  --al-bg-fill: rgba(255,255,255,0.065);
+  --al-bg-fill-hover: rgba(255,255,255,0.10);
+  --al-bg-fill-active: rgba(255,255,255,0.12);
+  --al-bg-sunk: #141519;
+  --al-bg-overlay: rgba(0, 0, 0, 0.62);
+
+  /* Atrium §5.2 浅色墨水透明阶梯 */
+  --al-border-hairline: rgba(255, 255, 255, 0.10);
+  --al-border-strong: rgba(255, 255, 255, 0.18);
+  --al-border-card: rgba(255, 255, 255, 0.08);
+  --al-divider: rgba(255, 255, 255, 0.12);
+
+  --al-text-primary: rgba(245, 245, 247, 0.96);
+  --al-text-secondary: rgba(245, 245, 247, 0.72);
+  --al-text-muted: rgba(245, 245, 247, 0.54);
+  --al-text-on-accent: #FFFFFF;
+
+  --al-accent: #0A84FF;
+  --al-accent-hover: #3B9EFF;
+  --al-accent-soft: rgba(10, 132, 255, 0.07);
+  --al-accent-border: rgba(10, 132, 255, 0.42);
+  --al-focus-ring: 0 0 0 3px rgba(10, 132, 255, 0.36);
+
+  --al-status-ok: #30D158;
+  --al-status-ok-soft: rgba(48, 209, 88, 0.16);
+  --al-status-warn: #FF9F0A;
+  --al-status-warn-soft: rgba(255, 159, 10, 0.16);
+  --al-status-err: #FF453A;
+  --al-status-err-soft: rgba(255, 69, 58, 0.16);
+
+  --al-glass-bg: rgba(44, 44, 46, 0.64);
+  --al-glass-bg-strong: rgba(34, 34, 38, 0.80);
+  --al-glass-liquid-bg: rgba(38, 40, 48, 0.42);
+  --al-glass-frosted-bg: rgba(40, 40, 46, 0.74);
+  --al-glass-border: rgba(255,255,255,0.12);
+  --al-glass-outer-stroke: rgba(0, 0, 0, 0.38);
+  --al-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --al-glass-blur: 30px;
+  --al-glass-saturate: 1.5;
+  /* 暗背景上黑色 32% 反色光晕（Atrium §5.2） */
+  --al-text-halo: 0 1px 6px rgba(0, 0, 0, 0.42), 0 0 2px rgba(0, 0, 0, 0.32);
+
+  --al-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --al-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --al-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.56);
+
+  /* 浮引深空极光色 */
+  --al-aurora-a: rgba(106, 167, 255, 0.20);
+  --al-aurora-b: rgba(245, 168, 255, 0.14);
+  --al-aurora-c: rgba(244, 199, 106, 0.11);
+}}
+@media (prefers-color-scheme: light) { :root[data-theme="system"] {
+  color-scheme: light;
+
+  /* 表面层（Classic 经典实色） */
+  --al-bg-page: #F5F5F7;
+  --al-bg-sidebar: #ECECEF;
+  --al-bg-topbar: rgba(245, 245, 247, 0.84);
+  --al-bg-card: #FFFFFF;
+  --al-bg-card-hover: #FAFAFC;
+  --al-bg-fill: #E5E5EA;
+  --al-bg-fill-hover: #DCDCE2;
+  --al-bg-fill-active: #D1D1D8;
+  --al-bg-sunk: #EFEFF2;
+  --al-bg-overlay: rgba(17, 19, 23, 0.38);
+
+  /* 边框与分隔线（Atrium §5.2 深色墨水 12% / 8%） */
+  --al-border-hairline: rgba(17, 19, 23, 0.09);
+  --al-border-strong: rgba(17, 19, 23, 0.16);
+  --al-border-card: rgba(17, 19, 23, 0.08);
+  --al-divider: rgba(17, 19, 23, 0.10);
+
+  /* 墨水字色（严格满足 WCAG AA ≥ 4.5:1） */
+  --al-text-primary: #111317;                /* 对比度 > 16:1 */
+  --al-text-secondary: rgba(17, 19, 23, 0.68); /* ~7.1:1 */
+  --al-text-muted: rgba(17, 19, 23, 0.52);     /* ~4.6:1，高于 AA */
+  --al-text-on-accent: #FFFFFF;
+
+  /* 单一默认主强调色（Apple 浅色系统蓝） */
+  --al-accent: #007AFF;
+  --al-accent-hover: #0066D6;
+  --al-accent-soft: rgba(0, 122, 255, 0.11);
+  --al-accent-border: rgba(0, 122, 255, 0.28);
+  --al-focus-ring: 0 0 0 3px rgba(0, 122, 255, 0.28);
+
+  /* 状态语义色（浅色模式调深保底对比度） */
+  --al-status-ok: #1E9E46;
+  --al-status-ok-soft: rgba(30, 158, 70, 0.11);
+  --al-status-warn: #B86E00;
+  --al-status-warn-soft: rgba(184, 110, 0, 0.11);
+  --al-status-err: #E0352B;
+  --al-status-err-soft: rgba(224, 53, 43, 0.10);
+
+  /* 通透玻璃层（浅色模式高可读保底：不透明度 ≥ 0.72 + 内高光 + 白光晕 Halo） */
+  --al-glass-bg: rgba(255, 255, 255, 0.76);
+  --al-glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --al-glass-liquid-bg: rgba(255, 255, 255, 0.56);
+  --al-glass-frosted-bg: rgba(245, 245, 250, 0.80);
+  --al-glass-border: rgba(255, 255, 255, 0.68);
+  --al-glass-outer-stroke: rgba(17, 19, 23, 0.10);
+  --al-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(17, 19, 23, 0.05);
+  --al-glass-blur: 22px;
+  --al-glass-saturate: 1.35;
+  /* 玻璃上的文字反色 Halo（亮背景用白色 35% 光晕，实色卡片上为 none） */
+  --al-text-halo: 0 0 10px rgba(255, 255, 255, 0.55), 0 1px 2px rgba(255, 255, 255, 0.35);
+
+  /* 阴影层级 */
+  --al-shadow-sm: 0 1px 2px rgba(17, 19, 23, 0.05);
+  --al-shadow-md: 0 8px 24px rgba(17, 19, 23, 0.08);
+  --al-shadow-lg: 0 20px 52px rgba(17, 19, 23, 0.14);
+
+  /* 氛围极光（浅色模式下极其克制，透明柔雾不抢文字） */
+  --al-aurora-a: rgba(10, 132, 255, 0.12);
+  --al-aurora-b: rgba(175, 118, 255, 0.10);
+  --al-aurora-c: rgba(244, 199, 106, 0.10);
+}}
+
+/* v3.1 structural glass and colored icon badges */
+:root { --al-glass-blur:30px; --al-glass-saturate:1.5; }
+.al-glass, .al-sidebar, .al-floating, .al-context-menu, .al-toolbox, .al-share-panel {
+ background:var(--al-glass-bg); border:1px solid var(--al-glass-border);
+ backdrop-filter:blur(var(--al-glass-blur)) saturate(var(--al-glass-saturate));
+ -webkit-backdrop-filter:blur(var(--al-glass-blur)) saturate(var(--al-glass-saturate));
+ box-shadow:var(--al-glass-highlight),var(--al-shadow-md);
+}
+/* Apple iOS 液态水玻璃（Liquid Glass）：高通透、边缘折射与顶部镜面高光 */
+.al-liquid-glass {
+ background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.09) 100%);
+ border: 1px solid rgba(255, 255, 255, 0.28);
+ backdrop-filter: blur(18px) saturate(1.9) contrast(1.06);
+ -webkit-backdrop-filter: blur(18px) saturate(1.9) contrast(1.06);
+ box-shadow:
+   inset 0 1px 0 rgba(255, 255, 255, 0.48),
+   inset 1px 0 0 rgba(255, 255, 255, 0.22),
+   inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+   0 12px 36px rgba(0, 0, 0, 0.28);
+}
+[data-theme="light"] .al-liquid-glass {
+ background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0.58) 100%);
+ border-color: rgba(255, 255, 255, 0.85);
+ box-shadow:
+   inset 0 1px 0 rgba(255, 255, 255, 0.96),
+   inset 1px 0 0 rgba(255, 255, 255, 0.70),
+   inset 0 -1px 0 rgba(17, 19, 23, 0.06),
+   0 10px 28px rgba(17, 19, 23, 0.10);
+}
+.al-badge { width:22px; height:22px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; background:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,0) 58%),var(--badge-color,#567de5); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 1px 3px rgba(0,0,0,.22); }
+.al-badge svg { width:13px; height:13px; stroke-linecap:round; stroke-linejoin:round; }
+.al-badge-soft { width:32px; height:32px; border-radius:10px; color:var(--badge-color,#567de5); background:color-mix(in srgb,var(--badge-color,#567de5) 14%,transparent); border:1px solid color-mix(in srgb,var(--badge-color,#567de5) 24%,transparent); box-shadow:none; }
+.al-settings-row { display:flex; align-items:center; gap:12px; padding:16px 0; }
+.al-settings-row + .al-settings-row { border-top:1px solid var(--al-border-hairline); }
+.al-settings-copy { flex:1; } .al-settings-copy strong { display:block; font-size:14px; font-weight:500; }
+.al-settings-copy small { display:block; margin-top:4px; color:var(--al-text-secondary); font-size:12px; }
+.al-choice { position:relative; padding:16px; border-radius:16px; background:var(--al-bg-card); border:1px solid var(--al-border-card); color:var(--al-text-primary); text-align:left; }
+.al-choice[aria-pressed="true"] { background:var(--al-accent-soft); border-color:var(--al-accent-border); }
+.al-choice[aria-pressed="true"]::after { content:'✓'; position:absolute; top:8px; right:12px; color:var(--al-accent); }
+.al-ghost { border:1px solid var(--al-border-hairline); border-radius:999px; background:transparent; color:var(--al-text-primary); padding:8px 14px; cursor:pointer; }
+.al-ghost[aria-pressed="true"] { background:var(--al-accent-soft); border-color:var(--al-accent-border); color:var(--al-accent); }
+:where(button,a):focus-visible { outline:2px solid var(--al-accent); outline-offset:3px; }
+@supports not (backdrop-filter:blur(24px)) { .al-glass,.al-sidebar,.al-floating,.al-context-menu,.al-toolbox,.al-share-panel { background:var(--al-bg-sunk); } }
+
+
+/* v3.1 integrated native window — desktop is visible behind every shell pane. */
+:root { --al-window-sidebar:rgba(34,36,44,.58); --al-window-main:rgba(24,25,30,.78); --al-window-popup:rgba(38,40,48,.62); --al-window-sidebar-filter:blur(40px) saturate(180%); --al-window-main-filter:blur(36px); --al-window-popup-filter:blur(32px) saturate(180%); }
+[data-theme="light"] { --al-window-sidebar:rgba(235,239,248,.58); --al-window-main:rgba(250,251,255,.78); --al-window-popup:rgba(250,252,255,.70); }
+
+/* Shell surfaces stay translucent in both card material modes. */
+.al-sidebar {background:var(--al-window-sidebar);backdrop-filter:var(--al-window-sidebar-filter);-webkit-backdrop-filter:var(--al-window-sidebar-filter)}
+.al-window-main {background:var(--al-window-main);backdrop-filter:var(--al-window-main-filter);-webkit-backdrop-filter:var(--al-window-main-filter)}
+.al-floating,.al-context-menu,.al-toolbox,.al-share-panel {background:var(--al-window-popup);backdrop-filter:var(--al-window-popup-filter);-webkit-backdrop-filter:var(--al-window-popup-filter);box-shadow:var(--al-glass-highlight),var(--al-shadow-md)}
+@media(prefers-reduced-transparency:reduce){.al-sidebar,.al-window-main,.al-floating,.al-context-menu,.al-toolbox,.al-share-panel{background:var(--al-bg-card);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* ----------------------------------------------------------------------------
+   9. 可插拔配色风格包（源自 Stringers 8 套精选风格 · 保持中性灰与 WCAG AA 保底）
+   ---------------------------------------------------------------------------- */
+:root[data-preset="ember-hollow"],
+:root[data-theme="dark"][data-preset="ember-hollow"] {
+  --al-accent: #F4B62A;
+  --al-accent-hover: #F7C752;
+  --al-accent-soft: rgba(244, 182, 42, 0.18);
+  --al-accent-border: rgba(244, 182, 42, 0.42);
+  --al-accent-fg: #1A1304;
+  --al-text-on-accent: #1A1304;
+  --al-aurora-a: rgba(244, 182, 42, 0.22);
+  --al-aurora-b: rgba(217, 119, 6, 0.16);
+}
+:root[data-theme="light"][data-preset="ember-hollow"] {
+  --al-accent: #B45309;
+  --al-accent-hover: #92400E;
+  --al-accent-soft: rgba(180, 83, 9, 0.11);
+  --al-accent-border: rgba(180, 83, 9, 0.28);
+  --al-accent-fg: #FFFFFF;
+}
+
+:root[data-preset="foil-ledger"],
+:root[data-theme="dark"][data-preset="foil-ledger"] {
+  --al-accent: #52D3B8;
+  --al-accent-hover: #70DFC8;
+  --al-accent-soft: rgba(82, 211, 184, 0.18);
+  --al-accent-border: rgba(82, 211, 184, 0.42);
+  --al-accent-fg: #061F1A;
+  --al-text-on-accent: #061F1A;
+  --al-aurora-a: rgba(82, 211, 184, 0.22);
+  --al-aurora-b: rgba(248, 197, 42, 0.14);
+}
+:root[data-theme="light"][data-preset="foil-ledger"] {
+  --al-accent: #0F766E;
+  --al-accent-hover: #115E59;
+  --al-accent-soft: rgba(15, 118, 110, 0.11);
+  --al-accent-border: rgba(15, 118, 110, 0.28);
+  --al-accent-fg: #FFFFFF;
+}
+
+:root[data-preset="limelit-loom"],
+:root[data-theme="dark"][data-preset="limelit-loom"] {
+  --al-accent: #C9F53D;
+  --al-accent-hover: #D6F868;
+  --al-accent-soft: rgba(201, 245, 61, 0.18);
+  --al-accent-border: rgba(201, 245, 61, 0.42);
+  --al-accent-fg: #0B0F0A;
+  --al-text-on-accent: #0B0F0A;
+  --al-aurora-a: rgba(201, 245, 61, 0.18);
+  --al-aurora-b: rgba(75, 227, 177, 0.16);
+}
+:root[data-theme="light"][data-preset="limelit-loom"] {
+  --al-accent: #3F6212;
+  --al-accent-hover: #365314;
+  --al-accent-soft: rgba(63, 98, 18, 0.11);
+  --al-accent-border: rgba(63, 98, 18, 0.28);
+  --al-accent-fg: #FFFFFF;
+}
+
+:root[data-preset="midnight-flyer"],
+:root[data-theme="dark"][data-preset="midnight-flyer"] {
+  --al-accent: #5B8CFF;
+  --al-accent-hover: #7AA2FF;
+  --al-accent-soft: rgba(91, 140, 255, 0.18);
+  --al-accent-border: rgba(91, 140, 255, 0.42);
+  --al-accent-fg: #FFFFFF;
+  --al-text-on-accent: #FFFFFF;
+  --al-aurora-a: rgba(91, 140, 255, 0.22);
+  --al-aurora-b: rgba(185, 167, 245, 0.16);
+}
+:root[data-theme="light"][data-preset="midnight-flyer"] {
+  --al-accent: #1F4FD8;
+  --al-accent-hover: #1E40AF;
+  --al-accent-soft: rgba(31, 79, 216, 0.11);
+  --al-accent-border: rgba(31, 79, 216, 0.28);
+  --al-accent-fg: #FFFFFF;
+}
+
+:root[data-preset="moss-podium"],
+:root[data-theme="dark"][data-preset="moss-podium"] {
+  --al-accent: #4BE38A;
+  --al-accent-hover: #6EE9A1;
+  --al-accent-soft: rgba(75, 227, 138, 0.18);
+  --al-accent-border: rgba(75, 227, 138, 0.42);
+  --al-accent-fg: #062414;
+  --al-text-on-accent: #062414;
+  --al-aurora-a: rgba(75, 227, 138, 0.20);
+  --al-aurora-b: rgba(111, 168, 240, 0.14);
+}
+:root[data-theme="light"][data-preset="moss-podium"] {
+  --al-accent: #15803D;
+  --al-accent-hover: #166534;
+  --al-accent-soft: rgba(21, 128, 61, 0.11);
+  --al-accent-border: rgba(21, 128, 61, 0.28);
+  --al-accent-fg: #FFFFFF;
+}
+
+:root[data-preset="riso-tillback"],
+:root[data-theme="dark"][data-preset="riso-tillback"] {
+  --al-accent: #34D399;
+  --al-accent-hover: #52DFAF;
+  --al-accent-soft: rgba(52, 211, 153, 0.18);
+  --al-accent-border: rgba(52, 211, 153, 0.42);
+  --al-accent-fg: #052217;
+  --al-text-on-accent: #052217;
+  --al-aurora-a: rgba(52, 211, 153, 0.18);
+  --al-aurora-b: rgba(251, 250, 238, 0.12);
+}
+:root[data-theme="light"][data-preset="riso-tillback"] {
+  --al-accent: #166534;
+  --al-accent-hover: #14532D;
+  --al-accent-soft: rgba(22, 101, 52, 0.11);
+  --al-accent-border: rgba(22, 101, 52, 0.28);
+  --al-accent-fg: #FFFFFF;
+}
+
+:root[data-preset="stompbox-gig"],
+:root[data-theme="dark"][data-preset="stompbox-gig"] {
+  --al-accent: #FF6B4A;
+  --al-accent-hover: #FF856A;
+  --al-accent-soft: rgba(255, 107, 74, 0.18);
+  --al-accent-border: rgba(255, 107, 74, 0.42);
+  --al-accent-fg: #1F0803;
+  --al-text-on-accent: #1F0803;
+  --al-aurora-a: rgba(255, 107, 74, 0.22);
+  --al-aurora-b: rgba(244, 240, 228, 0.12);
+}
+:root[data-theme="light"][data-preset="stompbox-gig"] {
+  --al-accent: #C2410C;
+  --al-accent-hover: #9A3412;
+  --al-accent-soft: rgba(194, 65, 12, 0.11);
+  --al-accent-border: rgba(194, 65, 12, 0.28);
+  --al-accent-fg: #FFFFFF;
+}
+
+:root[data-preset="wobble-drops"],
+:root[data-theme="dark"][data-preset="wobble-drops"] {
+  --al-accent: #F59E0B;
+  --al-accent-hover: #FBBF24;
+  --al-accent-soft: rgba(245, 158, 11, 0.18);
+  --al-accent-border: rgba(245, 158, 11, 0.42);
+  --al-accent-fg: #1F1302;
+  --al-text-on-accent: #1F1302;
+  --al-aurora-a: rgba(245, 158, 11, 0.20);
+  --al-aurora-b: rgba(240, 238, 228, 0.12);
+}
+:root[data-theme="light"][data-preset="wobble-drops"] {
+  --al-accent: #B45309;
+  --al-accent-hover: #92400E;
+  --al-accent-soft: rgba(180, 83, 9, 0.11);
+  --al-accent-border: rgba(180, 83, 9, 0.28);
+  --al-accent-fg: #FFFFFF;
+}

@@ -1,0 +1,35 @@
+{
+  "name": "aliang-beta-1",
+  "version": "0.1.0",
+  "description": "阿良Beta-1：能录屏，能导出。",
+  "main": "dist-electron/main.js",
+  "author": "阿良 (ALiangBeta-1)",
+  "license": "MIT",
+  "scripts": {
+    "dev:ui": "BROWSER=none vite --port 5199 --strictPort",
+    "build:ui": "tsc --noEmit && vite build",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build:mac-native": "bash native/macos/build.sh",
+    "build": "npm run build:ui && npm run build:electron",
+    "start": "electron .",
+    "pack:mac": "npm run build:mac-native && npm run build && electron-builder --mac --publish never",
+    "pack:mac:dir": "npm run build:mac-native && npm run build && electron-builder --mac --dir --publish never",
+    "pack:win": "npm run build && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^35.2.1",
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

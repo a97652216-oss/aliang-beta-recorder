@@ -1,0 +1,142 @@
+name: Release ALiangBeta-1 (macOS & Windows)
+
+on:
+  # Disabled pending a separately approved public release. No tag trigger.
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: "Mark GitHub Release as prerelease (when triggered on a tag)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-macos:
+    if: ${{ false }}
+    name: Build macOS (DMG & ZIP)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build macOS native capture binary
+        run: npm run build:mac-native
+
+      - name: Build UI and Electron main/preload
+        run: npm run build
+
+      - name: Run unit tests
+        run: node --test scripts/test-whiteboard-bridge.cjs scripts/test-capture-manager.cjs scripts/test-teleprompter-outline.cjs
+
+      - name: Package macOS installers
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npx electron-builder --mac --publish never
+
+      - name: Generate macOS SHA256 checksums
+        shell: bash
+        run: |
+          cd release
+          shasum -a 256 *.dmg *.zip > SHA256SUMS-macos.txt
+          cat SHA256SUMS-macos.txt
+
+      - name: Upload macOS release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALiangBeta1-macOS
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/SHA256SUMS-macos.txt
+          if-no-files-found: error
+
+  build-windows:
+    if: ${{ false }}
+    name: Build Windows (NSIS Setup & Portable)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Windows native capture helper
+        shell: pwsh
+        run: ./native/windows/build.ps1
+
+      - name: Build UI and Electron main/preload
+        run: npm run build
+
+      - name: Run unit tests
+        run: node --test scripts/test-whiteboard-bridge.cjs scripts/test-capture-manager.cjs scripts/test-teleprompter-outline.cjs
+
+      - name: Package Windows installers
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npx electron-builder --win --publish never
+
+      - name: Generate Windows SHA256 checksums
+        shell: pwsh
+        run: |
+          Push-Location release
+          Get-ChildItem -Filter *.exe | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          } | Set-Content -Encoding utf8 SHA256SUMS-windows.txt
+          Get-Content SHA256SUMS-windows.txt
+          Pop-Location
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALiangBeta1-Windows
+          path: |
+            release/*.exe
+            release/SHA256SUMS-windows.txt
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-macos, build-windows]
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ inputs.prerelease || false }}
+          files: |
+            release-artifacts/*.dmg
+            release-artifacts/*.zip
+            release-artifacts/*.exe
+            release-artifacts/SHA256SUMS-*.txt
